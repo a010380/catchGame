@@ -161,7 +161,10 @@ LEAGUES = [
         "key": "cpbl",
         "name": "CPBL",
         "emoji": "⚾",
-        "enabled": True,
+        # 2026-11 起 Yahoo 運動的 scoreboard API 全面回 404（錯誤訊息寫 sports-apis-eol，
+        # 正在下架），CPBL 沒有資料源了。現在是休賽季，先關掉免得每次排程都紅燈；
+        # 明年 3 月開季前要換新的資料源再打開。
+        "enabled": False,
         "source": "yahoo",
         "path": "cpbl",
         "duration_min": 210,

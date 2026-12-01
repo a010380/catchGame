@@ -272,7 +272,7 @@ def test_tick_過了摘要時間就順手送_而且只送一次(tmp_state, sent,
     main.cmd_tick(_tick_args())
 
     assert len(sent) == 1
-    assert "接下來 24 小時" in sent[0]
+    assert f"接下來 {main.DIGEST_HOURS} 小時" in sent[0]
 
 
 def test_tick_還沒到摘要時間就不送(tmp_state, sent, monkeypatch):

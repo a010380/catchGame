@@ -3,7 +3,7 @@
 用法：
   python main.py preview      抓賽程印在畫面上（不碰 Telegram，最適合第一次測試）
   python main.py calendar     產生 docs/calendar.ics（給 iPhone 行事曆訂閱）
-  python main.py digest       推播「接下來 24 小時」摘要（一天只送一次）
+  python main.py digest       推播「接下來 30 小時」摘要（一天只送一次）
   python main.py digest --force   忽略時間與去重限制，強制送出
   python main.py remind       推播即將開賽的比賽（開賽前 20 分鐘內）
   python main.py results      推播剛結束的比賽比分（會記錄避免重複）
@@ -28,8 +28,9 @@ from models import Game, StandingTable
 
 CALENDAR_PATH = Path(__file__).parent / "docs" / "calendar.ics"
 
-# 摘要要涵蓋往後幾小時。24 小時剛好蓋住美洲聯賽在台灣清晨的整個時段。
-DIGEST_HOURS = 24
+# 摘要要涵蓋往後幾小時。06:00 送出、看到隔天中午 12:00，
+# 隔天上午的 NBA / NFL 也會在前一天早上先看到。
+DIGEST_HOURS = 30
 
 # Windows 主控台預設不是 UTF-8，直接印中文會變亂碼；Linux/Actions 上不受影響。
 for _stream in (sys.stdout, sys.stderr):
@@ -217,7 +218,7 @@ def cmd_digest(args) -> int:
         print(skip)
         return 0
 
-    print("抓取接下來 24 小時的賽程…")
+    print(f"抓取接下來 {DIGEST_HOURS} 小時的賽程…")
     games, failed = collect(days_back=0, days_ahead=2)
     code = _report_failures(data, failed)
     _send_digest(data, games)
@@ -246,7 +247,7 @@ def _send_digest(data: dict, games: list[Game]) -> None:
     if not upcoming:
         notify.send(f"{header}\n\n這段時間沒有你關注的比賽。")
         _mark_digest_sent(data)
-        print("接下來 24 小時沒有比賽，已送出空摘要。")
+        print(f"接下來 {DIGEST_HOURS} 小時沒有比賽，已送出空摘要。")
         return
 
     # 摘要的重點是「接下來會發生什麼」，所以按時間排、不按聯賽分群，
